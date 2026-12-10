@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REBRAND | Business Dashboard</title>
+<style>
+:root{--navy:#173b68;--navy2:#315987;--bg:#f3f6fa;--text:#243247;--muted:#718096;--green:#15945b;--red:#d64545;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #6aa5f0;outline-offset:2px}
+.sidebar{position:fixed;width:230px;height:100vh;height:100dvh;background:var(--navy);color:#fff;padding:28px 18px;overflow-y:auto}
+.logo{font-size:25px;font-weight:bold;margin-bottom:8px}
+.subtitle{font-size:11px;color:#c6d6e9;margin-bottom:40px}
+.nav-item{display:block;padding:14px;margin-bottom:8px;border-radius:7px;color:#fff;text-decoration:none}
+.nav-item.active,.nav-item:hover{background:var(--navy2)}
+.main{margin-left:230px;padding:35px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.header h1{margin:0}
+.header p{margin:4px 0 0;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:#e1edff;color:#24518b;padding:9px 14px;border-radius:20px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 2px 8px #00000008}
+.card p{color:var(--muted);margin:0 0 12px;font-size:14px}
+.card h2{margin:0;font-size:25px}
+.card small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.green{color:var(--green)}.red{color:var(--red)}
+.section{background:#fff;padding:25px;margin-top:25px;border-radius:12px}
+.section h2{margin-top:0}
+.auth{position:fixed;inset:0;z-index:10;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:#fff;border-radius:12px;padding:30px;width:100%;max-width:380px}
+.auth-card h1{margin:0 0 4px;font-size:24px}
+.auth-card input{max-width:none}
+.link{background:none;color:var(--navy);padding:6px 0;text-decoration:underline}
+.link:hover{background:none}
+.chart-box{position:relative;height:300px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:25px;margin-top:25px}
+.chart-grid .section{margin-top:0;min-width:0}
+.empty{color:var(--muted)}
+label{display:block;font-size:14px;font-weight:bold;margin:14px 0 6px}
+input,select,textarea{width:100%;max-width:420px;padding:10px;border:1px solid #cbd5e0;border-radius:7px;font:inherit;background:#fff}
+.tools input,.tools select{width:auto}
+button,.btn{background:var(--navy);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer;display:inline-block;text-decoration:none}
+button:hover,.btn:hover{background:var(--navy2)}
+button.ghost{background:#e8eef6;color:var(--navy)}
+button.danger{background:var(--red)}
+button.small{padding:6px 10px;font-size:13px}
+.actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-weight:bold}
+td.num,th.num{text-align:right}
+.msg{min-height:22px;margin:14px 0 0;font-weight:bold}
+.msg.ok{color:var(--green)}.msg.bad{color:var(--red)}
+@media (max-width:850px){.sidebar{width:180px}.main{margin-left:180px;padding:20px}}
+@media (max-width:550px){
+  .sidebar{position:static;width:100%;height:auto}
+  .main{margin-left:0}
+  .header{align-items:flex-start}
+}
+@media print{.sidebar,.tools,.actions{display:none}.main{margin:0}}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth">
+  <div class="auth-card">
+    <h1>REBRAND</h1>
+    <p class="empty">Sign in to see your business dashboard.</p>
+    <form id="authForm">
+      <label for="authEmail">Email</label>
+      <input type="email" id="authEmail" autocomplete="email" required>
+      <label for="authPass">Password</label>
+      <input type="password" id="authPass" autocomplete="current-password" minlength="6" required>
+      <div class="actions">
+        <button type="submit">Sign in</button>
+        <button type="button" class="ghost" id="signUpBtn">Create account</button>
+      </div>
+      <button type="button" class="link" id="resetBtn">Forgot your password?</button>
+      <p class="msg" id="authMsg" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<nav class="sidebar" aria-label="Main">
+  <div class="logo" id="bizName">REBRAND</div>
+  <div class="subtitle">BUSINESS PERFORMANCE</div>
+  <a class="nav-item" href="#overview">Overview</a>
+  <a class="nav-item" href="#entries">Daily Entries</a>
+  <a class="nav-item" href="#sales">Sales &amp; Customers</a>
+  <a class="nav-item" href="#reports">Reports</a>
+  <a class="nav-item" href="#settings">Settings</a>
+  <div id="userEmail" style="margin-top:30px;font-size:12px;color:#c6d6e9;word-break:break-all"></div>
+  <button type="button" class="ghost small" id="signOutBtn" style="margin-top:10px">Sign out</button>
+</nav>
+
+<main class="main">
+  <div class="header">
+    <div>
+      <h1 id="viewTitle">Dashboard Overview</h1>
+      <p>Your business performance at a glance.</p>
+    </div>
+    <div class="tools">
+      <label for="monthPicker" style="margin:0">Month</label>
+      <input type="month" id="monthPicker">
+      <span class="badge">Synced to your account</span>
+    </div>
+  </div>
+
+  <div id="toast" class="msg" role="status" aria-live="polite"></div>
+
+  <!-- OVERVIEW -->
+  <div data-view="overview">
+    <div class="cards" id="cards"></div>
+    <section class="section">
+      <h2>Revenue and expenses</h2>
+      <div class="chart-box"><canvas id="chartMoney"></canvas></div>
+      <p class="empty" id="emptyMoney" hidden>No entries for this month yet. Add one under Daily Entries.</p>
+    </section>
+    <div class="chart-grid">
+      <section class="section">
+        <h2>Sales per day</h2>
+        <div class="chart-box"><canvas id="chartSalesO"></canvas></div>
+        <p class="empty" id="emptySalesO" hidden>No entries for this month yet.</p>
+      </section>
+      <section class="section">
+        <h2>New customers per day</h2>
+        <div class="chart-box"><canvas id="chartCustO"></canvas></div>
+        <p class="empty" id="emptyCustO" hidden>No entries for this month yet.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- DAILY ENTRIES -->
+  <div data-view="entries" hidden>
+    <section class="section">
+      <h2 id="formTitle">Add a daily entry</h2>
+      <form id="dailyEntryForm" novalidate>
+        <label for="entryDate">Entry date</label>
+        <input type="date" id="entryDate" required>
+        <label for="revenue">Daily revenue</label>
+        <input type="number" id="revenue" min="0" step="0.01" inputmode="decimal" required>
+        <label for="expenses">Daily expenses</label>
+        <input type="number" id="expenses" min="0" step="0.01" inputmode="decimal" required>
+        <label for="sales">Number of sales</label>
+        <input type="number" id="sales" min="0" step="1" inputmode="numeric" required>
+        <label for="customers">New customers</label>
+        <input type="number" id="customers" min="0" step="1" inputmode="numeric" required>
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" rows="3"></textarea>
+        <div class="actions">
+          <button type="submit" id="saveBtn">Save entry</button>
+          <button type="button" class="ghost" id="cancelEdit" hidden>Cancel edit</button>
+        </div>
+        <p class="msg" id="formMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Entries for the selected month</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Date</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Profit</th>
+            <th class="num">Sales</th><th class="num">New customers</th><th>Notes</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="entriesTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- SALES -->
+  <div data-view="sales" hidden>
+    <section class="section">
+      <h2>Sales per day</h2>
+      <div class="chart-box"><canvas id="chartSalesV"></canvas></div>
+      <p class="empty" id="emptySalesV" hidden>No entries for this month yet.</p>
+    </section>
+    <section class="section">
+      <h2>New customers per day</h2>
+      <div class="chart-box"><canvas id="chartCustV"></canvas></div>
+      <p class="empty" id="emptyCustV" hidden>No entries for this month yet.</p>
+    </section>
+  </div>
+
+  <!-- REPORTS -->
+  <div data-view="reports" hidden>
+    <section class="section">
+      <h2>Monthly summary</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Month</th><th class="num">Revenue</th><th class="num">Expenses</th><th class="num">Profit</th>
+            <th class="num">Margin</th><th class="num">Sales</th><th class="num">New customers</th>
+          </tr></thead>
+          <tbody id="reportTable"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="exportCsv">Download CSV</button>
+        <button type="button" class="ghost" onclick="window.print()">Print report</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- SETTINGS -->
+  <div data-view="settings" hidden>
+    <section class="section">
+      <h2>Business settings</h2>
+      <label for="setName">Business name</label>
+      <input type="text" id="setName" maxlength="30">
+      <label for="setCurrency">Currency</label>
+      <select id="setCurrency">
+        <option value="ZAR">South African Rand (ZAR)</option>
+        <option value="USD">US Dollar (USD)</option>
+        <option value="EUR">Euro (EUR)</option>
+        <option value="GBP">British Pound (GBP)</option>
+      </select>
+      <div class="actions"><button type="button" id="saveSettings">Save settings</button></div>
+    </section>
+    <section class="section">
+      <h2>Backup</h2>
+      <p>Your data is saved to your account. Download a backup for your own records, or import entries that were saved in this browser before you signed in.</p>
+      <div class="actions">
+        <button type="button" id="backupBtn">Download backup</button>
+        <button type="button" class="ghost" id="importLocal">Import browser-saved entries</button>
+        <label class="btn ghost" style="margin:0;background:#e8eef6;color:var(--navy)">Restore from file
+          <input type="file" id="restoreFile" accept="application/json" hidden>
+        </label>
+        <button type="button" class="danger" id="clearBtn">Delete all data</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "rebrandEntries_v2", SKEY = "rebrandSettings";
+const TITLES = {overview:"Dashboard Overview", entries:"Daily Entries", sales:"Sales & Customers", reports:"Reports", settings:"Settings"};
+
+// ---------- Safe storage ----------
+// ---------- Firebase ----------
+// Paste the config from Firebase console > Project settings > Your apps > Web app
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+
+// ---------- State (money is stored in cents) ----------
+let uid = null;
+let remote = {};   // date -> fingerprint of what is already in Firestore
+let settings = {name: "REBRAND", currency: "ZAR"};
+let entries = [];
+let editingDate = null;
+let charts = {};
+
+const userDoc = () => db.collection("users").doc(uid);
+const clean = e => ({date: e.date, revenue: e.revenue, expenses: e.expenses, sales: e.sales, customers: e.customers, notes: String(e.notes || "")});
+const fingerprint = e => JSON.stringify(Object.values(clean(e)));
+
+// Same save() calls as before, now syncing to Firestore at users/{uid}
+function save(key, value) {
+  if (!uid) return false;
+  if (key === SKEY) { userDoc().set({settings: value}, {merge: true}).catch(cloudError); return true; }
+  const col = userDoc().collection("entries"), ops = [], next = {};
+  value.forEach(e => {
+    next[e.date] = fingerprint(e);
+    if (remote[e.date] !== next[e.date]) ops.push(b => b.set(col.doc(e.date), clean(e)));
+  });
+  Object.keys(remote).forEach(d => { if (!(d in next)) ops.push(b => b.delete(col.doc(d))); });
+  remote = next;
+  const jobs = [];
+  for (let i = 0; i < ops.length; i += 400) {   // Firestore batches hold up to 500 writes
+    const b = db.batch();
+    ops.slice(i, i + 400).forEach(op => op(b));
+    jobs.push(b.commit());
+  }
+  Promise.all(jobs).catch(cloudError);
+  return true;
+}
+async function loadCloud() {
+  const [snap, profile] = await Promise.all([userDoc().collection("entries").get(), userDoc().get()]);
+  entries = snap.docs.map(d => clean(d.data()));
+  remote = {};
+  entries.forEach(e => { remote[e.date] = fingerprint(e); });
+  settings = Object.assign({name: "REBRAND", currency: "ZAR"}, profile.exists ? profile.data().settings : {});
+}
+function cloudError(err) {
+  toast("Could not save to your account (" + (err.code || err.message) + "). Reloading your saved data.", true);
+  loadCloud().then(render).catch(() => {});
+}
+
+// ---------- Helpers ----------
+const money = cents => new Intl.NumberFormat("en-ZA", {style: "currency", currency: settings.currency}).format(cents / 100);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sum = (list, k) => list.reduce((t, e) => t + e[k], 0);
+function today() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function prevMonth(m) {
+  const [y, mo] = m.split("-").map(Number);
+  const d = new Date(y, mo - 2, 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-ZA");
+function summarize(list) {
+  const r = sum(list, "revenue"), x = sum(list, "expenses"), s = sum(list, "sales");
+  return {r, x, p: r - x, margin: r > 0 ? (r - x) / r * 100 : 0, s, c: sum(list, "customers"), avg: s > 0 ? r / s : 0};
+}
+const inMonth = m => entries.filter(e => e.date.startsWith(m)).sort((a, b) => a.date.localeCompare(b.date));
+let toastTimer;
+function toast(text, bad) {
+  const el = $("toast");
+  el.textContent = text;
+  el.className = "msg " + (bad ? "bad" : "ok");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.textContent = ""; }, 5000);
+}
+// Two-click confirmation instead of alert/confirm
+function confirmClick(btn, label, action) {
+  if (btn.dataset.armed) { action(); return; }
+  const original = btn.textContent;
+  btn.dataset.armed = "1";
+  btn.textContent = label;
+  setTimeout(() => { delete btn.dataset.armed; btn.textContent = original; }, 3000);
+}
+
+// ---------- Rendering ----------
+function renderCards() {
+  const m = $("monthPicker").value;
+  const cur = summarize(inMonth(m)), prev = summarize(inMonth(prevMonth(m)));
+  let change = "No data last month";
+  if (prev.p !== 0) {
+    const pct = (cur.p - prev.p) / Math.abs(prev.p) * 100;
+    change = (pct >= 0 ? "+" : "") + pct.toFixed(1) + "% profit vs last month";
+  }
+  const cards = [
+    ["Monthly revenue", money(cur.r), ""],
+    ["Monthly expenses", money(cur.x), ""],
+    ["Estimated profit", money(cur.p), cur.p >= 0 ? "green" : "red", change],
+    ["Profit margin", cur.margin.toFixed(2) + "%", cur.margin >= 0 ? "" : "red"],
+    ["Total sales", cur.s, ""],
+    ["New customers", cur.c, ""],
+    ["Average sale value", money(cur.avg), ""],
+    ["Days recorded", inMonth(m).length, ""]
+  ];
+  $("cards").innerHTML = cards.map(c =>
+    `<div class="card"><p>${c[0]}</p><h2 class="${c[2]}">${esc(c[1])}</h2>${c[3] ? `<small>${esc(c[3])}</small>` : ""}</div>`
+  ).join("");
+}
+
+function renderTable() {
+  const list = inMonth($("monthPicker").value).reverse();
+  $("entriesTable").innerHTML = list.length ? list.map(e => `
+    <tr>
+      <td>${fmtDate(e.date)}</td>
+      <td class="num">${money(e.revenue)}</td>
+      <td class="num">${money(e.expenses)}</td>
+      <td class="num ${e.revenue - e.expenses >= 0 ? "green" : "red"}">${money(e.revenue - e.expenses)}</td>
+      <td class="num">${e.sales}</td>
+      <td class="num">${e.customers}</td>
+      <td>${esc(e.notes || "")}</td>
+      <td>
+        <button class="small ghost" data-edit="${e.date}">Edit</button>
+        <button class="small danger" data-del="${e.date}">Delete</button>
+      </td>
+    </tr>`).join("")
+    : `<tr><td colspan="8" class="empty">No entries this month. Use the form above to add your first one.</td></tr>`;
+}
+
+function renderReport() {
+  const months = [...new Set(entries.map(e => e.date.slice(0, 7)))].sort().reverse();
+  $("reportTable").innerHTML = months.length ? months.map(m => {
+    const s = summarize(inMonth(m));
+    return `<tr><td>${m}</td><td class="num">${money(s.r)}</td><td class="num">${money(s.x)}</td>
+      <td class="num ${s.p >= 0 ? "green" : "red"}">${money(s.p)}</td>
+      <td class="num">${s.margin.toFixed(1)}%</td><td class="num">${s.s}</td><td class="num">${s.c}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="empty">No data yet.</td></tr>`;
+}
+
+function drawChart(id, emptyId, type, datasets) {
+  const list = inMonth($("monthPicker").value);
+  $(emptyId).hidden = list.length > 0;
+  if (charts[id]) charts[id].destroy();
+  if (typeof Chart === "undefined" || !list.length) return;
+  charts[id] = new Chart($(id), {
+    type,
+    data: {labels: list.map(e => e.date.slice(8)), datasets: datasets(list)},
+    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      scales: {x: {title: {display: true, text: "Day of month"}}, y: {beginAtZero: true}}}
+  });
+}
+function renderCharts(view) {
+  const salesSet = list => [{label: "Sales", data: list.map(e => e.sales), backgroundColor: "#173b68"}];
+  const custSet = list => [{label: "New customers", data: list.map(e => e.customers), backgroundColor: "#2a9d8f"}];
+  if (view === "overview") {
+    drawChart("chartMoney", "emptyMoney", "line", list => [
+      {label: "Revenue", data: list.map(e => e.revenue / 100), borderColor: "#15945b", backgroundColor: "#15945b", tension: .25},
+      {label: "Expenses", data: list.map(e => e.expenses / 100), borderColor: "#d64545", backgroundColor: "#d64545", tension: .25}
+    ]);
+    drawChart("chartSalesO", "emptySalesO", "bar", salesSet);
+    drawChart("chartCustO", "emptyCustO", "bar", custSet);
+  }
+  if (view === "sales") {
+    drawChart("chartSalesV", "emptySalesV", "bar", salesSet);
+    drawChart("chartCustV", "emptyCustV", "bar", custSet);
+  }
+}
+
+function currentView() {
+  const v = location.hash.slice(1);
+  return TITLES[v] ? v : "overview";
+}
+function render() {
+  const view = currentView();
+  document.querySelectorAll("[data-view]").forEach(el => el.hidden = el.dataset.view !== view);
+  document.querySelectorAll(".nav-item").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + view));
+  $("viewTitle").textContent = TITLES[view];
+  $("bizName").textContent = settings.name;
+  renderCards(); renderTable(); renderReport(); renderCharts(view);
+}
+
+// ---------- Form ----------
+function resetForm() {
+  $("dailyEntryForm").reset();
+  $("entryDate").value = today();
+  editingDate = null;
+  $("formTitle").textContent = "Add a daily entry";
+  $("saveBtn").textContent = "Save entry";
+  $("cancelEdit").hidden = true;
+}
+function formError(text) { const el = $("formMsg"); el.textContent = text; el.className = "msg bad"; }
+
+$("dailyEntryForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const date = $("entryDate").value;
+  const revenue = Number($("revenue").value), expenses = Number($("expenses").value);
+  const sales = Number($("sales").value), customers = Number($("customers").value);
+  if (!date) return formError("Choose a date for this entry.");
+  if ([revenue, expenses, sales, customers].some(n => !Number.isFinite(n) || n < 0) ||
+      $("revenue").value === "" || $("expenses").value === "" || $("sales").value === "" || $("customers").value === "")
+    return formError("Fill in revenue, expenses, sales and customers with numbers of 0 or more.");
+  if (!Number.isInteger(sales) || !Number.isInteger(customers))
+    return formError("Sales and customers must be whole numbers.");
+  if (entries.some(e => e.date === date && e.date !== editingDate))
+    return formError("An entry for " + fmtDate(date) + " already exists. Edit it from the table instead.");
+
+  const entry = {date, revenue: Math.round(revenue * 100), expenses: Math.round(expenses * 100), sales, customers, notes: $("notes").value.trim()};
+  const backup = entries;
+  entries = editingDate ? entries.map(e => e.date === editingDate ? entry : e) : [...entries, entry];
+  if (!save(KEY, entries)) { entries = backup; return; }
+
+  const wasEditing = !!editingDate;
+  $("monthPicker").value = date.slice(0, 7);
+  resetForm();
+  $("formMsg").textContent = "";
+  toast(wasEditing ? "Entry updated." : "Entry saved.");
+  render();
+});
+$("cancelEdit").addEventListener("click", () => { resetForm(); $("formMsg").textContent = ""; });
+
+$("entriesTable").addEventListener("click", ev => {
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  if (btn.dataset.edit) {
+    const e = entries.find(x => x.date === btn.dataset.edit);
+    editingDate = e.date;
+    $("entryDate").value = e.date;
+    $("revenue").value = (e.revenue / 100).toFixed(2);
+    $("expenses").value = (e.expenses / 100).toFixed(2);
+    $("sales").value = e.sales;
+    $("customers").value = e.customers;
+    $("notes").value = e.notes || "";
+    $("formTitle").textContent = "Edit entry for " + fmtDate(e.date);
+    $("saveBtn").textContent = "Update entry";
+    $("cancelEdit").hidden = false;
+    $("entryDate").scrollIntoView({behavior: "smooth", block: "center"});
+    $("entryDate").focus();
+  } else if (btn.dataset.del) {
+    confirmClick(btn, "Click to confirm", () => {
+      entries = entries.filter(x => x.date !== btn.dataset.del);
+      save(KEY, entries);
+      toast("Entry deleted.");
+      render();
+    });
+  }
+});
+
+// ---------- Reports, backup, settings ----------
+function download(filename, text, type) {
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+const csvCell = v => {
+  let s = String(v);
+  if (/^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheet formula injection
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+$("exportCsv").addEventListener("click", () => {
+  const rows = [["Date", "Revenue", "Expenses", "Profit", "Sales", "New customers", "Notes"]];
+  [...entries].sort((a, b) => a.date.localeCompare(b.date)).forEach(e =>
+    rows.push([e.date, (e.revenue / 100).toFixed(2), (e.expenses / 100).toFixed(2), ((e.revenue - e.expenses) / 100).toFixed(2), e.sales, e.customers, e.notes || ""]));
+  download("rebrand-entries.csv", rows.map(r => r.map(csvCell).join(",")).join("\n"), "text/csv");
+});
+$("backupBtn").addEventListener("click", () =>
+  download("rebrand-backup-" + today() + ".json", JSON.stringify({settings, entries}, null, 2), "application/json"));
+$("restoreFile").addEventListener("change", async ev => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const ok = Array.isArray(data.entries) && data.entries.every(e =>
+      /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number.isFinite(e.revenue) && Number.isFinite(e.expenses) &&
+      Number.isInteger(e.sales) && Number.isInteger(e.customers));
+    if (!ok) throw new Error("bad format");
+    entries = data.entries.map(e => ({...e, notes: String(e.notes || "")}));
+    if (data.settings) settings = Object.assign(settings, {name: String(data.settings.name || "REBRAND").slice(0, 30), currency: data.settings.currency || "ZAR"});
+    save(KEY, entries); save(SKEY, settings);
+    toast("Backup restored.");
+    render();
+  } catch (e) { toast("That file is not a valid REBRAND backup.", true); }
+  ev.target.value = "";
+});
+$("saveSettings").addEventListener("click", () => {
+  settings.name = $("setName").value.trim() || "REBRAND";
+  settings.currency = $("setCurrency").value;
+  if (save(SKEY, settings)) toast("Settings saved.");
+  render();
+});
+$("clearBtn").addEventListener("click", ev =>
+  confirmClick(ev.target, "Click again to delete", () => {
+    entries = []; save(KEY, entries);
+    toast("All data deleted.");
+    render();
+  }));
+
+// ---------- Start ----------
+$("monthPicker").value = today().slice(0, 7);
+$("monthPicker").addEventListener("change", () => { if ($("monthPicker").value) render(); });
+$("entryDate").value = today();
+window.addEventListener("hashchange", render);
+
+// ---------- Login ----------
+const authMsg = (text, ok) => { $("authMsg").textContent = text; $("authMsg").className = "msg " + (ok ? "ok" : "bad"); };
+const authErr = e => authMsg({
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/email-already-in-use": "An account with this email already exists. Try signing in.",
+  "auth/weak-password": "Use a password with at least 6 characters.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
+}[e.code] || e.message);
+$("authForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  auth.signInWithEmailAndPassword($("authEmail").value.trim(), $("authPass").value).catch(authErr);
+});
+$("signUpBtn").addEventListener("click", () => {
+  if (!$("authForm").reportValidity()) return;
+  auth.createUserWithEmailAndPassword($("authEmail").value.trim(), $("authPass").value).catch(authErr);
+});
+$("resetBtn").addEventListener("click", () => {
+  const email = $("authEmail").value.trim();
+  if (!email) return authMsg("Enter your email above first.");
+  auth.sendPasswordResetEmail(email).then(() => authMsg("Password reset link sent. Check your inbox.", true)).catch(authErr);
+});
+$("signOutBtn").addEventListener("click", () => auth.signOut());
+
+$("importLocal").addEventListener("click", () => {
+  let local = [];
+  try { local = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+  const have = new Set(entries.map(e => e.date));
+  const add = local.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && !have.has(e.date)).map(clean);
+  if (!add.length) return toast("No new entries found in this browser to import.", true);
+  entries = [...entries, ...add];
+  save(KEY, entries);
+  toast(add.length + " entries imported to your account.");
+  render();
+});
+
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    uid = null; entries = []; remote = {};
+    $("authScreen").hidden = false;
+    return;
+  }
+  uid = user.uid;
+  $("authScreen").hidden = true;
+  $("authPass").value = "";
+  $("userEmail").textContent = user.email;
+  try { await loadCloud(); } catch (e) { cloudError(e); }
+  $("setName").value = settings.name;
+  $("setCurrency").value = settings.currency;
+  render();
+});
+</script>
+</body>
+</html>
